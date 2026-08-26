@@ -1,0 +1,24 @@
+stages:
+  generate:
+    cmd: uv run dataset-integrity g -o .demo/src
+    deps:
+      - src/dataset_integrity
+    outs:
+      - .demo/src
+
+  publish:
+    cmd: uv run dataset-integrity p -s .demo/src -t .demo/out -d demo -v v1
+    deps:
+      - .demo/src
+      - src/dataset_integrity
+    outs:
+      - .demo/out
+
+  validate:
+    cmd: uv run dataset-integrity v -t .demo/out -o .demo/report.json
+    deps:
+      - .demo/out
+      - src/dataset_integrity
+    outs:
+      - .demo/report.json:
+          cache: false

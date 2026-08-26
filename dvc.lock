@@ -1,0 +1,53 @@
+schema: '2.0'
+stages:
+  generate:
+    cmd: uv run dataset-integrity g -o .demo/src
+    deps:
+    - path: src/dataset_integrity
+      hash: md5
+      md5: d4dc8043d283c0a8d98f9ced6113cb12.dir
+      size: 33936
+      nfiles: 7
+    outs:
+    - path: .demo/src
+      hash: md5
+      md5: 0255d55a5275ad95d62e042fa1806f2f.dir
+      size: 12288
+      nfiles: 6
+  publish:
+    cmd: uv run dataset-integrity p -s .demo/src -t .demo/out -d demo -v v1
+    deps:
+    - path: .demo/src
+      hash: md5
+      md5: 0255d55a5275ad95d62e042fa1806f2f.dir
+      size: 12288
+      nfiles: 6
+    - path: src/dataset_integrity
+      hash: md5
+      md5: d4dc8043d283c0a8d98f9ced6113cb12.dir
+      size: 33936
+      nfiles: 7
+    outs:
+    - path: .demo/out
+      hash: md5
+      md5: 12e718f059d0345e873a7199906b3c9b.dir
+      size: 13394
+      nfiles: 8
+  validate:
+    cmd: uv run dataset-integrity v -t .demo/out -o .demo/report.json
+    deps:
+    - path: .demo/out
+      hash: md5
+      md5: 12e718f059d0345e873a7199906b3c9b.dir
+      size: 13394
+      nfiles: 8
+    - path: src/dataset_integrity
+      hash: md5
+      md5: d4dc8043d283c0a8d98f9ced6113cb12.dir
+      size: 33936
+      nfiles: 7
+    outs:
+    - path: .demo/report.json
+      hash: md5
+      md5: 0933568987f1b5ee332d456584954d55
+      size: 195

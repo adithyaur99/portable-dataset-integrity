@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package and tests
+        run: python -m pip install --disable-pip-version-check -e . pytest
+      - name: Run tests
+        run: pytest
+
+  quality-and-dvc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install uv
+        run: python -m pip install --disable-pip-version-check uv
+      - name: Install locked development environment
+        run: uv sync --group dev --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Reproduce DVC pipeline
+        run: uv run dvc repro
+      - name: Verify DVC lock is current
+        run: git diff --exit-code -- dvc.lock
